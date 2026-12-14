@@ -69,7 +69,7 @@ def create_app(
 
     app = FastAPI(
         title="Ilusia files API",
-        version="1.0.1",
+        version="1.0.2",
         lifespan=lifespan,
         docs_url="/docs" if settings.enable_docs else None,
         redoc_url=None,

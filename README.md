@@ -73,6 +73,27 @@ collection.
 
 To stop it: `~/.kiri/bin/kiri compose down`.
 
+## Running it on the server
+
+The same image runs on the store's server, next to the Ilusia container, from `~/ilusia/files-api`:
+
+```sh
+git clone --branch develop https://github.com/ilusCode/ilusia-files-api.git ~/ilusia/files-api
+cd ~/ilusia/files-api
+sed -n 's/^ *project-id: */INFISICAL_PROJECT_ID=/p' ../app/.infisical.yaml > .env
+echo INFISICAL_ENV=dev >> .env
+./scripts/up-server.sh
+```
+
+`scripts/up-server.sh` takes the keys from `~/ilusia/infisical.env`, the server's machine identity
+that the Ilusia container already uses, and adds `compose.server.yaml`: the server's network, to
+reach Infisical and MongoDB there, listening only on `127.0.0.1:4310`.
+
+To update it: `git pull && ./scripts/up-server.sh`.
+
+The Ilusia service on the server uses it once it runs a version that knows `FILES_API_URL`, with
+`FILES_API_URL: http://127.0.0.1:4310` in its `compose.yaml`.
+
 ## Development
 
 ```sh

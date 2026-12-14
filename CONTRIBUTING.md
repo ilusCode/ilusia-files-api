@@ -4,8 +4,8 @@ Thank you for helping with the files API of Ilusia. This guide explains how the 
 
 ## Branches
 
-- `develop` is where the work happens. Pull requests go to `develop`.
-- `main` has only published versions.
+- `main` is the only long-lived branch, and what the server runs.
+- Work on a short branch of your own and open the pull request to `main`.
 
 ## Getting started
 

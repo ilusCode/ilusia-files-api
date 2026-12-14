@@ -49,7 +49,7 @@ git checkout <commit>
 ./scripts/up-server.sh         # or ./scripts/up.sh in Kiri
 ```
 
-Return to the branch with `git checkout develop` (or `main`) once the problem is fixed.
+Return to `main` with `git checkout main` once the problem is fixed.
 
 To stop using the API altogether, remove `FILES_API_URL` from the Ilusia service and restart it:
 it then keeps the photos itself, in the same collection, and sees all the photos the API saved.

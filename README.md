@@ -63,7 +63,7 @@ lock the identity with too many sign-ins.
 ```sh
 cp .env.example .env      # and fill in INFISICAL_PROJECT_ID (it is not a secret)
 ./scripts/up.sh           # builds the image and starts the container
-docker ps                 # ilusia-files-api-api-1 ... (healthy) 127.0.0.1:4310->4310/tcp
+docker ps                 # ilusia-files-api ... (healthy) 127.0.0.1:4310->4310/tcp
 ```
 
 `scripts/up.sh` reads the Infisical keys from the macOS Keychain (service `ilusia-infisical`, the

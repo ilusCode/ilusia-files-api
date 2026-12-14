@@ -5,6 +5,19 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-14
+
+### Added
+
+- **Categories in the release notes.** `.github/release.yml` sorts the pull requests by label
+  (breaking changes, security, added, fixed, documentation, dependencies, maintenance), and the
+  contributing guide says which label each pull request gets.
+
+### Changed
+
+- **The container is called `ilusia-files-api`.** It was `ilusia-files-api-api-1`, the name
+  Compose makes from the project and the service.
+
 ## [1.0.1] - 2026-12-14
 
 ### Changed
@@ -34,6 +47,7 @@ The first published version.
   image build on every push and pull request. Contributing guide, security policy, code of
   conduct, issue and pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusia-files-api/releases/tag/v1.0.0

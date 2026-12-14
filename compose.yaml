@@ -6,6 +6,8 @@ services:
   api:
     build: .
     image: ilusia-files-api
+    # A fixed name, instead of Compose's ilusia-files-api-api-1.
+    container_name: ilusia-files-api
     restart: unless-stopped
     # Only this computer can reach it: the Ilusia service forwards the photos to it.
     ports:

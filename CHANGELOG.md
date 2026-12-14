@@ -5,21 +5,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
+## [1.0.0] - 2026-12-14
 
-- **Repository.** GPL-3.0 license, the same as Ilusia. A CI workflow runs ruff, the tests and the
-  image build on every push and pull request. Contributing guide, security policy, code of
-  conduct, issue and pull request templates, and monthly dependency updates (Dependabot).
-- **Documentation.** `docs/api.md`, a reference of the routes with examples, every error message
-  and the shape of the stored documents. `docs/operations.md`, how to check, update and roll back
-  the API and solve the usual problems. `ENABLE_DOCS` is now in the README's settings.
-
-### Changed
-
-- `main` is the only branch: pull requests, CI, Dependabot and the server use it. There is no
-  `develop` any more.
-
-## 1.0.0 - 2026-12-14
+The first published version.
 
 ### Added
 
@@ -31,3 +19,12 @@ follow [Semantic Versioning](https://semver.org/).
 - `GET /health`, trusted host names, security headers and the API docs off by default.
 - Containers for Kiri on the Mac (`scripts/up.sh`) and for the server, next to Ilusia
   (`scripts/up-server.sh`).
+- **Documentation.** `docs/api.md`, a reference of the routes with examples, every error message
+  and the shape of the stored documents. `docs/operations.md`, how to check, update and roll back
+  the API and solve the usual problems.
+- **Repository.** GPL-3.0 license, the same as Ilusia. A CI workflow runs ruff, the tests and the
+  image build on every push and pull request. Contributing guide, security policy, code of
+  conduct, issue and pull request templates, and monthly dependency updates (Dependabot).
+
+[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ilusCode/ilusia-files-api/releases/tag/v1.0.0

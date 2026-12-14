@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-14
+
+### Changed
+
+- The container runs on Python 3.15 (it was 3.14).
+- CI runs the tests on Python 3.15, the same as the container, with `actions/checkout` and
+  `actions/setup-python` v7.
+
 ## [1.0.0] - 2026-12-14
 
 The first published version.
@@ -26,5 +34,6 @@ The first published version.
   image build on every push and pull request. Contributing guide, security policy, code of
   conduct, issue and pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusia-files-api/releases/tag/v1.0.0

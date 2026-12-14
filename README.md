@@ -104,7 +104,7 @@ back to an earlier version and solve the usual problems.
 ## Development
 
 ```sh
-python3.14 -m venv .venv
+python3.15 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 .venv/bin/ruff check . && .venv/bin/ruff format --check .

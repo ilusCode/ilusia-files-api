@@ -119,3 +119,13 @@ app/
   repositories/files.py   MongoDB access
 tests/
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [CHANGELOG](CHANGELOG.md). Report security problems
+privately, as [SECURITY.md](SECURITY.md) explains. Everyone follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[GPL-3.0](LICENSE), the same as Ilusia.

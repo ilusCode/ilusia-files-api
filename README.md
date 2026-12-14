@@ -82,7 +82,7 @@ To stop it: `~/.kiri/bin/kiri compose down`.
 The same image runs on the store's server, next to the Ilusia container, from `~/ilusia/files-api`:
 
 ```sh
-git clone --branch develop https://github.com/ilusCode/ilusia-files-api.git ~/ilusia/files-api
+git clone https://github.com/ilusCode/ilusia-files-api.git ~/ilusia/files-api
 cd ~/ilusia/files-api
 sed -n 's/^ *project-id: */INFISICAL_PROJECT_ID=/p' ../app/.infisical.yaml > .env
 echo INFISICAL_ENV=dev >> .env

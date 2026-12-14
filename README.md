@@ -1,1 +1,100 @@
-# ilusia-files-api
+# Ilusia files API
+
+Stores and serves the product photos of the Ilusia sales manager, with FastAPI and MongoDB.
+
+The Ilusia service (Node) forwards `/api/files` here when its `FILES_API_URL` is set; the app in the
+browser keeps calling the same routes. Photos live in the same MongoDB collection (`files`) and with
+the same document shape as before, `{ _id, type, data, createdAt }`, so the photos saved earlier,
+the backups and the cleanup of unused photos keep working unchanged.
+
+```mermaid
+flowchart LR
+  B["Browser"] --> N["Ilusia service (Node)<br/>127.0.0.1:4300"]
+  N -- "/api/files" --> F["Files API (this)<br/>127.0.0.1:4310, in Kiri"]
+  N -- "everything else" --> M[("MongoDB")]
+  F --> M
+  F -. "MONGODB_URI" .-> I["Infisical"]
+```
+
+## Routes
+
+| Route                 | Purpose                                                                    |
+| --------------------- | -------------------------------------------------------------------------- |
+| `POST /api/files`     | Saves the raw body as a photo; `Content-Type` is its type. `201 { id }`.   |
+| `GET /api/files/{id}` | Returns a photo, cacheable for a year since it never changes.              |
+| `GET /health`         | `{ status: "ok" }` if MongoDB answers; the container's health check uses it. |
+
+Errors are `{ "error": "..." }`, like those of the Node service: `400` not an accepted image, `413`
+larger than 10 MiB, `404` no such photo, `503` the database could not be used.
+
+## Rules
+
+- Only JPEG, PNG, WebP, GIF and AVIF, and the first bytes must be those of the declared type.
+- Ids are random UUIDs; anything else is a `404` without asking the database.
+- Only requests addressed to `localhost` or `127.0.0.1` are served (`ALLOWED_HOSTS`), and the
+  container publishes its port on `127.0.0.1` only: other computers cannot reach it.
+- Every answer carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and
+  `Referrer-Policy: no-referrer`. The interactive docs are off unless `ENABLE_DOCS=true`.
+
+## Settings
+
+| Variable                  | Default                      | Meaning                                         |
+| ------------------------- | ---------------------------- | ----------------------------------------------- |
+| `MONGODB_URI`             |                              | The database; if missing, read from Infisical.  |
+| `INFISICAL_DOMAIN`        |                              | The store's own Infisical server.               |
+| `INFISICAL_PROJECT_ID`    |                              | The Ilusia project in Infisical.                |
+| `INFISICAL_ENV`           | `dev`                        | Its environment.                                |
+| `INFISICAL_CLIENT_ID`     |                              | Machine identity; a Docker secret in Kiri.      |
+| `INFISICAL_CLIENT_SECRET` |                              | Machine identity; a Docker secret in Kiri.      |
+| `FILES_COLLECTION`        | `files`                      | The MongoDB collection.                         |
+| `MAX_FILE_SIZE`           | `10485760`                   | Bytes.                                          |
+| `ALLOWED_HOSTS`           | `["localhost","127.0.0.1"]`  | Names it answers to.                            |
+| `STARTUP_RETRY_SECONDS`   | `60`                         | Wait before stopping when it cannot start.      |
+
+If it cannot read Infisical it waits a minute before stopping, so the container's restarts do not
+lock the identity with too many sign-ins.
+
+## Running it in Kiri
+
+```sh
+cp .env.example .env      # and fill in INFISICAL_PROJECT_ID (it is not a secret)
+./scripts/up.sh           # builds the image and starts the container
+docker ps                 # ilusia-files-api-api-1 ... (healthy) 127.0.0.1:4310->4310/tcp
+```
+
+`scripts/up.sh` reads the Infisical keys from the macOS Keychain (service `ilusia-infisical`, the
+same entries the Ilusia app uses) and hands them to the container as Docker secrets: they are not
+written to any file. The container runs as a user without privileges, without Linux capabilities
+and with `no-new-privileges`; it restarts on its own unless stopped.
+
+Then, in the Ilusia app, `local.env` holds `FILES_API_URL=http://127.0.0.1:4310` and `npm start`
+forwards the photos here. Without that line, the Node service keeps the photos itself, in the same
+collection.
+
+To stop it: `~/.kiri/bin/kiri compose down`.
+
+## Development
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+MONGODB_URI=... .venv/bin/uvicorn app.main:app --port 4310 --reload
+```
+
+The tests use a repository in memory and a fake Infisical, so they need neither.
+
+## Layout
+
+```
+app/
+  main.py                 app factory, startup, middleware and error answers
+  api/files.py            /api/files routes
+  api/health.py           /health
+  core/config.py          settings (environment and Docker secrets)
+  core/infisical.py       reads MONGODB_URI from Infisical
+  services/files.py       rules: types, size, ids
+  repositories/files.py   MongoDB access
+tests/
+```

@@ -11,6 +11,9 @@ follow [Semantic Versioning](https://semver.org/).
   image build on every push and pull request. Contributing guide, security policy, code of
   conduct, issue and pull request templates, and monthly dependency updates (Dependabot) for
   `develop`.
+- **Documentation.** `docs/api.md`, a reference of the routes with examples, every error message
+  and the shape of the stored documents. `docs/operations.md`, how to check, update and roll back
+  the API and solve the usual problems. `ENABLE_DOCS` is now in the README's settings.
 
 ## 1.0.0 - 2026-12-14
 

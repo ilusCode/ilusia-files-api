@@ -27,6 +27,9 @@ flowchart LR
 Errors are `{ "error": "..." }`, like those of the Node service: `400` not an accepted image, `413`
 larger than 10 MiB, `404` no such photo, `503` the database could not be used.
 
+[docs/api.md](docs/api.md) has examples of each route, every error message and the shape of the
+stored documents.
+
 ## Rules
 
 - Only JPEG, PNG, WebP, GIF and AVIF, and the first bytes must be those of the declared type.
@@ -50,6 +53,7 @@ larger than 10 MiB, `404` no such photo, `503` the database could not be used.
 | `MAX_FILE_SIZE`           | `10485760`                   | Bytes.                                          |
 | `ALLOWED_HOSTS`           | `["localhost","127.0.0.1"]`  | Names it answers to.                            |
 | `STARTUP_RETRY_SECONDS`   | `60`                         | Wait before stopping when it cannot start.      |
+| `ENABLE_DOCS`             | `false`                      | Serves `/docs` and `/openapi.json`.             |
 
 If it cannot read Infisical it waits a minute before stopping, so the container's restarts do not
 lock the identity with too many sign-ins.
@@ -94,6 +98,9 @@ To update it: `git pull && ./scripts/up-server.sh`.
 The Ilusia service on the server uses it once it runs a version that knows `FILES_API_URL`, with
 `FILES_API_URL: http://127.0.0.1:4310` in its `compose.yaml`.
 
+[docs/operations.md](docs/operations.md) explains how to check it, read its logs, update it, go
+back to an earlier version and solve the usual problems.
+
 ## Development
 
 ```sh
@@ -117,6 +124,9 @@ app/
   core/infisical.py       reads MONGODB_URI from Infisical
   services/files.py       rules: types, size, ids
   repositories/files.py   MongoDB access
+docs/
+  api.md                  routes, errors and stored documents, with examples
+  operations.md           checking, updating, going back and problems
 tests/
 ```
 

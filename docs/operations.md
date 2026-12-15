@@ -20,7 +20,8 @@ in a row. The first 20 seconds after it starts do not count.
 docker logs --tail 100 ilusia-files-api-api-1
 ```
 
-When it starts well, the last line is `Ready; photos go to the 'files' collection.` Requests are
+When it starts well, the last line is `Ready; photos go to the 'files' collection.` Then, when it
+deletes unused photos, `Deleted 3 unused photos.`; it says nothing when there are none. Requests are
 logged by uvicorn, one line each. The logs never contain the Infisical keys or `MONGODB_URI`.
 
 ## Updating

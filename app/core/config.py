@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     infisical_client_secret: SecretStr | None = None
 
     files_collection: str = "files"
+    # The app's collections the cleanup reads: the photos of each product, and the revision.
+    images_collection: str = "images"
+    state_collection: str = "state"
+    # Hours between cleanups of the photos no product uses; the first is on start. 0 turns it off.
+    cleanup_hours: float = 24
     max_file_size: int = 10 * MEBIBYTE
     # Only requests addressed to these names are served.
     allowed_hosts: list[str] = ["localhost", "127.0.0.1"]

@@ -16,6 +16,8 @@ class MemoryRepository:
     def __init__(self) -> None:
         self.files: dict[str, StoredFile] = {}
         self.reachable = True
+        # The `older_than` of each cleanup.
+        self.cleanups: list = []
 
     async def insert(self, file_id: str, content_type: str, data: bytes) -> None:
         self.files[file_id] = StoredFile(content_type, data)
@@ -28,6 +30,10 @@ class MemoryRepository:
             from pymongo.errors import ServerSelectionTimeoutError
 
             raise ServerSelectionTimeoutError("no server")
+
+    async def delete_unused(self, older_than) -> int:
+        self.cleanups.append(older_than)
+        return 0
 
 
 def settings(**values) -> Settings:

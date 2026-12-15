@@ -44,7 +44,7 @@ class FakeCollection:
 
 def test_mongo_documents_keep_the_shape_the_node_service_uses():
     collection = FakeCollection()
-    repository = MongoFileRepository(collection)
+    repository = MongoFileRepository(collection, images=None, state=None)
     asyncio.run(repository.insert("abc", "image/png", PNG))
 
     [document] = collection.documents

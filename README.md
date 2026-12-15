@@ -4,8 +4,9 @@ Stores and serves the product photos of the Ilusia sales manager, with FastAPI a
 
 The Ilusia service (Node) forwards `/api/files` here when its `FILES_API_URL` is set; the app in the
 browser keeps calling the same routes. Photos live in the same MongoDB collection (`files`) and with
-the same document shape as before, `{ _id, type, data, createdAt }`, so the photos saved earlier,
-the backups and the cleanup of unused photos keep working unchanged.
+the same document shape as before, `{ _id, type, data, createdAt }`, so the photos saved earlier and
+the backups keep working unchanged. It also deletes the photos no product has used for more than a
+day, when it starts and every day after, as the Ilusia service did on start.
 
 ```mermaid
 flowchart LR
@@ -34,6 +35,9 @@ stored documents.
 
 - Only JPEG, PNG, WebP, GIF and AVIF, and the first bytes must be those of the declared type.
 - Ids are random UUIDs; anything else is a `404` without asking the database.
+- Photos that no product lists in `images` and that are more than a day old are deleted on start
+  and every `CLEANUP_HOURS`; never while a save of the app is left halfway. See
+  [docs/api.md](docs/api.md#deleting-the-unused-photos).
 - Only requests addressed to `localhost` or `127.0.0.1` are served (`ALLOWED_HOSTS`), and the
   container publishes its port on `127.0.0.1` only: other computers cannot reach it.
 - Every answer carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and
@@ -50,6 +54,9 @@ stored documents.
 | `INFISICAL_CLIENT_ID`     |                              | Machine identity; a Docker secret in Kiri.      |
 | `INFISICAL_CLIENT_SECRET` |                              | Machine identity; a Docker secret in Kiri.      |
 | `FILES_COLLECTION`        | `files`                      | The MongoDB collection.                         |
+| `IMAGES_COLLECTION`       | `images`                     | The products' photos, read by the cleanup.      |
+| `STATE_COLLECTION`        | `state`                      | The data's revision, read by the cleanup.       |
+| `CLEANUP_HOURS`           | `24`                         | Hours between cleanups; `0` turns them off.     |
 | `MAX_FILE_SIZE`           | `10485760`                   | Bytes.                                          |
 | `ALLOWED_HOSTS`           | `["localhost","127.0.0.1"]`  | Names it answers to.                            |
 | `STARTUP_RETRY_SECONDS`   | `60`                         | Wait before stopping when it cannot start.      |

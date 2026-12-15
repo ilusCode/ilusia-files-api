@@ -1,8 +1,12 @@
 """The rules for the photos: which types are accepted, how large, and their ids."""
 
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from app.repositories.files import FileRepository, StoredFile
+
+# How old a photo no product uses must be to be deleted: enough to fill in and save its product.
+UNUSED_FOR = timedelta(days=1)
 
 IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"})
 
@@ -70,6 +74,13 @@ class FileService:
         if file is None:
             raise MissingFileError("Not found.")
         return file
+
+    async def clean_up(self, now: datetime | None = None) -> int | None:
+        """
+        Deletes the photos no product has used for a day and returns how many; `None` if a save
+        was left halfway and it waited for the next time.
+        """
+        return await self._repository.delete_unused((now or datetime.now(UTC)) - UNUSED_FOR)
 
     async def check(self) -> None:
         """Raises if the database cannot be reached."""

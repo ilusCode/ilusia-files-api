@@ -91,8 +91,23 @@ All errors are JSON with one field, `error`, as in the Node service:
 | `413`  | Larger than `MAX_FILE_SIZE`.                                            |
 | `503`  | MongoDB could not be used. The log says which error, never the address. |
 
-There is no route to delete or replace a photo: the cleanup of unused photos is done by the Ilusia
-service, on the same collection.
+There is no route to delete or replace a photo.
+
+## Deleting the unused photos
+
+A photo is uploaded before its product is saved, and stays when the product loses it. So the API
+deletes, when it starts and every `CLEANUP_HOURS` (24) after, the photos that no product lists in
+the app's `images` collection and that were saved more than a day ago: the same rule, and the same
+query, as the Ilusia service, which stops doing it when it uses this API (Ilusia 1.7.0).
+
+```js
+db.files.deleteMany({ _id: { $nin: db.images.distinct("files") }, createdAt: { $lt: oneDayAgo } })
+```
+
+While a save of the app is left halfway (`state.pending` in the `state` collection), whose photos
+may not be in `images` yet, it deletes nothing and tries again 10 minutes later; so it does if
+MongoDB cannot be used. It only reads `images` and `state`, never changes them. `CLEANUP_HOURS=0`
+turns it off.
 
 ## How a photo is stored
 

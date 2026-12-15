@@ -5,6 +5,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Deletes the photos no product uses.** On start and every `CLEANUP_HOURS` (24) after, it
+  deletes the photos that no product lists in the app's `images` collection and that were saved
+  more than a day ago, the same rule and query as the Ilusia service, which leaves it to this API
+  from its next version when `FILES_API_URL` is set. While a save of the app is left halfway
+  (`pending` in the `state` collection) it deletes nothing and tries again 10 minutes later, as
+  it does when MongoDB cannot be used. New settings: `CLEANUP_HOURS`, `IMAGES_COLLECTION` and
+  `STATE_COLLECTION`.
+
 ## [1.0.2] - 2026-12-14
 
 ### Added

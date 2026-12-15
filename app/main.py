@@ -3,7 +3,7 @@
 import asyncio
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -33,6 +33,47 @@ SECURITY_HEADERS = {
 }
 
 
+# After a cleanup that failed or waited for a save left halfway, the next one is this much later.
+CLEANUP_RETRY_SECONDS = 600
+
+
+async def clean_up_every(
+    files: FileService,
+    hours: float,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+) -> None:
+    """Deletes the photos no product uses now, and again every `hours`, until cancelled."""
+    while True:
+        wait = hours * 3600
+        try:
+            deleted = await files.clean_up()
+        except PyMongoError as problem:
+            logger.error("Could not delete the unused photos: %s", type(problem).__name__)
+            wait = min(wait, CLEANUP_RETRY_SECONDS)
+        else:
+            if deleted is None:
+                logger.info("A save is left halfway; the unused photos are deleted later.")
+                wait = min(wait, CLEANUP_RETRY_SECONDS)
+            elif deleted:
+                logger.info("Deleted %d unused photos.", deleted)
+        await sleep(wait)
+
+
+@asynccontextmanager
+async def cleaning(files: FileService, settings: Settings) -> AsyncIterator[None]:
+    """Runs the cleanup of unused photos while the API runs, unless `cleanup_hours` is 0."""
+    if settings.cleanup_hours <= 0:
+        yield
+        return
+    task = asyncio.create_task(clean_up_every(files, settings.cleanup_hours))
+    try:
+        yield
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+
 def error(status_code: int, message: str) -> JSONResponse:
     """Errors look like those of the Node service: `{"error": "..."}`."""
     return JSONResponse(status_code=status_code, content={"error": message})
@@ -48,7 +89,8 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if repository is not None:
             app.state.files = FileService(repository, settings.max_file_size)
-            yield
+            async with cleaning(app.state.files, settings):
+                yield
             return
         try:
             uri = await mongodb_uri(settings)
@@ -60,10 +102,16 @@ def create_app(
             uri, serverSelectionTimeoutMS=5000, appname="ilusia-files-api"
         )
         try:
-            collection = client.get_default_database()[settings.files_collection]
-            app.state.files = FileService(MongoFileRepository(collection), settings.max_file_size)
+            database = client.get_default_database()
+            repository_in_use = MongoFileRepository(
+                database[settings.files_collection],
+                images=database[settings.images_collection],
+                state=database[settings.state_collection],
+            )
+            app.state.files = FileService(repository_in_use, settings.max_file_size)
             logger.info("Ready; photos go to the %r collection.", settings.files_collection)
-            yield
+            async with cleaning(app.state.files, settings):
+                yield
         finally:
             await client.close()
 

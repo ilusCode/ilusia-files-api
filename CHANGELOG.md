@@ -5,12 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Added
 
 - **Deletes the photos no product uses.** On start and every `CLEANUP_HOURS` (24) after, it
   deletes the photos that no product lists in the app's `images` collection and that were saved
   more than a day ago, the same rule and query as the Ilusia service, which leaves it to this API
-  from its next version when `FILES_API_URL` is set. While a save of the app is left halfway
+  from its version 1.7.0 when `FILES_API_URL` is set. While a save of the app is left halfway
   (`pending` in the `state` collection) it deletes nothing and tries again 10 minutes later, as
   it does when MongoDB cannot be used. New settings: `CLEANUP_HOURS`, `IMAGES_COLLECTION` and
   `STATE_COLLECTION`.
@@ -57,7 +59,8 @@ The first published version.
   image build on every push and pull request. Contributing guide, security policy, code of
   conduct, issue and pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusia-files-api/releases/tag/v1.0.0

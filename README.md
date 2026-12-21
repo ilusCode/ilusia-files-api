@@ -31,6 +31,77 @@ larger than 10 MiB, `404` no such photo, `503` the database could not be used.
 [docs/api.md](docs/api.md) has examples of each route, every error message and the shape of the
 stored documents.
 
+## Requests and responses
+
+The API answers only on this computer, so these are for checking it by hand there; in normal use
+the browser calls the Ilusia service, which forwards `/api/files` here.
+
+**Save a photo.** The body is the image itself, with its type in `Content-Type`:
+
+```http
+POST /api/files HTTP/1.1
+Host: 127.0.0.1:4310
+Content-Type: image/jpeg
+Content-Length: 48213
+
+<the bytes of the JPEG>
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"id": "6f1c6f5e-1f6e-4b8e-9a51-6d3f1f0f0a11"}
+```
+
+**Get a photo:**
+
+```http
+GET /api/files/6f1c6f5e-1f6e-4b8e-9a51-6d3f1f0f0a11 HTTP/1.1
+Host: 127.0.0.1:4310
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Cache-Control: private, max-age=31536000, immutable
+
+<the bytes of the JPEG>
+```
+
+**Health:**
+
+```http
+GET /health HTTP/1.1
+Host: 127.0.0.1:4310
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status": "ok"}
+```
+
+**An error,** such as a type that is not an accepted image:
+
+```http
+POST /api/files HTTP/1.1
+Host: 127.0.0.1:4310
+Content-Type: image/svg+xml
+
+<svg ...>
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": "The content type is not valid."}
+```
+
+[docs/api.md](docs/api.md) has the same with `curl`, and every error message.
+
 ## Rules
 
 - Only JPEG, PNG, WebP, GIF and AVIF, and the first bytes must be those of the declared type.

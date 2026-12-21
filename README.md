@@ -118,6 +118,11 @@ python3.15 -m venv .venv
 MONGODB_URI=... .venv/bin/uvicorn app.main:app --port 4310 --reload
 ```
 
+`requirements.txt` names the packages the API uses; `requirements.lock`, which the container
+installs, pins them and every package they need, with their hashes. After changing
+`requirements.txt`, run `scripts/lock.sh` and commit both. CI audits the lock with `pip-audit` on
+every change and every Monday.
+
 The tests use a repository in memory and a fake Infisical, so they need neither.
 
 ## Layout

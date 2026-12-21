@@ -5,6 +5,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **CONTRIBUTING explains Dependabot's pip pull requests.** They update `requirements.txt` but not
+  `requirements.lock`, so they fail CI until `scripts/lock.sh` writes the lock on their branch.
+
 ## [1.1.1] - 2026-12-21
 
 ### Security

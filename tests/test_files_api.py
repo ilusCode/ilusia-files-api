@@ -1,6 +1,11 @@
 from uuid import UUID
 
-from tests.conftest import JPEG, PNG
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.infisical import InfisicalError
+from app.main import create_app
+from tests.conftest import JPEG, PNG, settings
 
 
 def upload(client, data: bytes, content_type: str):
@@ -69,3 +74,30 @@ def test_reports_its_health(client, repository):
 def test_has_no_public_documentation(client):
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
+
+
+@pytest.mark.parametrize("headers", [{}, {"X-Internal-Key": "wrong"}, {"X-Internal-Key": ""}])
+def test_answers_only_the_ilusia_service(client, headers):
+    client.headers.pop("X-Internal-Key")
+    answer = client.post(
+        "/api/files", content=PNG, headers={"Content-Type": "image/png", **headers}
+    )
+    assert answer.status_code == 403
+    assert answer.json() == {"error": "Only the Ilusia service may call this API."}
+    assert answer.headers["X-Content-Type-Options"] == "nosniff"
+    assert (
+        client.get("/api/files/6f1c6f5e-1f6e-4b8e-9a51-6d3f1f0f0a11", headers=headers).status_code
+        == 403
+    )
+
+
+def test_the_health_check_needs_no_key(client):
+    client.headers.pop("X-Internal-Key")
+    assert client.get("/health").status_code == 200
+
+
+def test_does_not_start_without_a_key(repository):
+    app = create_app(settings(internal_api_key=None), repository)
+    starting = TestClient(app, base_url="http://127.0.0.1:4310")
+    with pytest.raises(InfisicalError, match=r"INTERNAL_API_KEY is missing\."), starting:
+        pass

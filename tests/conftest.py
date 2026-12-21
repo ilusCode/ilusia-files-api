@@ -36,7 +36,13 @@ class MemoryRepository:
         return 0
 
 
+# The key the Ilusia service would send; the test clients send it unless a test says otherwise.
+KEY = "key-of-the-tests"
+KEY_HEADER = {"X-Internal-Key": KEY}
+
+
 def settings(**values) -> Settings:
+    values.setdefault("internal_api_key", KEY)
     return Settings(_env_file=None, _secrets_dir=None, **values)
 
 
@@ -48,5 +54,5 @@ def repository() -> MemoryRepository:
 @pytest.fixture
 def client(repository):
     app = create_app(settings(max_file_size=1024), repository)
-    with TestClient(app, base_url="http://127.0.0.1:4310") as test_client:
+    with TestClient(app, base_url="http://127.0.0.1:4310", headers=KEY_HEADER) as test_client:
         yield test_client

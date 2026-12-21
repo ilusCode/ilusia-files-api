@@ -22,6 +22,9 @@ class Settings(BaseSettings):
 
     # The database can be given directly, which is handy outside the container...
     mongodb_uri: SecretStr | None = None
+    # ...and so can the key the Ilusia service sends with each request; without either, both are
+    # read from Infisical, its INTERNAL_API_KEY secret.
+    internal_api_key: SecretStr | None = None
     # ...or read from Infisical, where the store keeps it, with a machine identity.
     infisical_domain: str | None = None
     infisical_project_id: str | None = None

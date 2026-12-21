@@ -4,6 +4,12 @@ The files API answers only on `127.0.0.1:4310`, and only to requests addressed t
 `127.0.0.1`. In normal use nobody calls it directly: the browser calls the Ilusia service, which
 forwards `/api/files` here. The examples below are for checking it by hand on the same computer.
 
+Every request but `/health` must carry the key the Ilusia service sends, the `INTERNAL_API_KEY`
+secret of Infisical, in `X-Internal-Key`. The examples take it from the shell variable
+`INTERNAL_API_KEY`; set it with `read -rs INTERNAL_API_KEY`, so it stays out of the history. A
+request without it, or with another, is
+`403 {"error": "Only the Ilusia service may call this API."}`.
+
 Every answer carries these headers:
 
 ```
@@ -21,6 +27,7 @@ The body is the image itself, not a form or JSON. `Content-Type` says its type; 
 
 ```sh
 curl -s -X POST http://127.0.0.1:4310/api/files \
+  -H "X-Internal-Key: $INTERNAL_API_KEY" \
   -H 'Content-Type: image/jpeg' \
   --data-binary @photo.jpg
 ```
@@ -48,7 +55,8 @@ body is refused without being kept in memory. SVG is not accepted: it can carry 
 `GET /api/files/{id}`
 
 ```sh
-curl -s -o photo.jpg -D - http://127.0.0.1:4310/api/files/6f1c6f5e-1f6e-4b8e-9a51-6d3f1f0f0a11
+curl -s -o photo.jpg -D - -H "X-Internal-Key: $INTERNAL_API_KEY" \
+  http://127.0.0.1:4310/api/files/6f1c6f5e-1f6e-4b8e-9a51-6d3f1f0f0a11
 ```
 
 ```
@@ -86,6 +94,7 @@ All errors are JSON with one field, `error`, as in the Node service:
 | ------ | ---------------------------------------------------------------------- |
 | `400`  | Not an accepted image, or a request the API cannot read.                |
 | `400`  | The `Host` is not in `ALLOWED_HOSTS`. This one is plain text, `Invalid host header`. |
+| `403`  | Without `X-Internal-Key`, or with a key that is not `INTERNAL_API_KEY`. |
 | `404`  | No such photo, or no such route.                                        |
 | `405`  | A route called with another method, such as `DELETE /api/files/{id}`.   |
 | `413`  | Larger than `MAX_FILE_SIZE`.                                            |
@@ -130,7 +139,7 @@ Photos saved by either service can be read by the other, and the backups need no
 them while developing:
 
 ```sh
-ENABLE_DOCS=true MONGODB_URI=... .venv/bin/uvicorn app.main:app --port 4310 --reload
+ENABLE_DOCS=true MONGODB_URI=... INTERNAL_API_KEY=... .venv/bin/uvicorn app.main:app --port 4310 --reload
 open http://127.0.0.1:4310/docs
 ```
 

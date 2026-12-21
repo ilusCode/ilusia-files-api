@@ -14,7 +14,7 @@ flowchart LR
   N -- "/api/files" --> F["Files API (this)<br/>127.0.0.1:4310, in Kiri"]
   N -- "everything else" --> M[("MongoDB")]
   F --> M
-  F -. "MONGODB_URI" .-> I["Infisical"]
+  F -. "MONGODB_URI, INTERNAL_API_KEY" .-> I["Infisical"]
 ```
 
 ## Routes
@@ -25,8 +25,9 @@ flowchart LR
 | `GET /api/files/{id}` | Returns a photo, cacheable for a year since it never changes.              |
 | `GET /health`         | `{ status: "ok" }` if MongoDB answers; the container's health check uses it. |
 
-Errors are `{ "error": "..." }`, like those of the Node service: `400` not an accepted image, `413`
-larger than 10 MiB, `404` no such photo, `503` the database could not be used.
+Errors are `{ "error": "..." }`, like those of the Node service: `400` not an accepted image, `403`
+without the internal key, `413` larger than 10 MiB, `404` no such photo, `503` the database could
+not be used.
 
 [docs/api.md](docs/api.md) has examples of each route, every error message and the shape of the
 stored documents.
@@ -34,13 +35,16 @@ stored documents.
 ## Requests and responses
 
 The API answers only on this computer, so these are for checking it by hand there; in normal use
-the browser calls the Ilusia service, which forwards `/api/files` here.
+the browser calls the Ilusia service, which forwards `/api/files` here. Every request but
+`/health` carries the `INTERNAL_API_KEY` secret of Infisical in `X-Internal-Key`; `<INTERNAL_API_KEY>`
+stands for it.
 
 **Save a photo.** The body is the image itself, with its type in `Content-Type`:
 
 ```http
 POST /api/files HTTP/1.1
 Host: 127.0.0.1:4310
+X-Internal-Key: <INTERNAL_API_KEY>
 Content-Type: image/jpeg
 Content-Length: 48213
 
@@ -59,6 +63,7 @@ Content-Type: application/json
 ```http
 GET /api/files/6f1c6f5e-1f6e-4b8e-9a51-6d3f1f0f0a11 HTTP/1.1
 Host: 127.0.0.1:4310
+X-Internal-Key: <INTERNAL_API_KEY>
 ```
 
 ```http
@@ -88,6 +93,7 @@ Content-Type: application/json
 ```http
 POST /api/files HTTP/1.1
 Host: 127.0.0.1:4310
+X-Internal-Key: <INTERNAL_API_KEY>
 Content-Type: image/svg+xml
 
 <svg ...>
@@ -98,6 +104,15 @@ HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
 {"error": "The content type is not valid."}
+```
+
+**Without the key,** or with another one:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": "Only the Ilusia service may call this API."}
 ```
 
 [docs/api.md](docs/api.md) has the same with `curl`, and every error message.
@@ -111,6 +126,10 @@ Content-Type: application/json
   [docs/api.md](docs/api.md#deleting-the-unused-photos).
 - Only requests addressed to `localhost` or `127.0.0.1` are served (`ALLOWED_HOSTS`), and the
   container publishes its port on `127.0.0.1` only: other computers cannot reach it.
+- Only the Ilusia service is answered: every request but `/health` must carry the
+  `INTERNAL_API_KEY` secret in `X-Internal-Key`, compared in constant time; any other gets `403`
+  and a log line that never shows what was sent. It does not start without the key, and needs
+  Ilusia 1.9.0 or later, which sends it: update Ilusia first.
 - Every answer carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and
   `Referrer-Policy: no-referrer`. The interactive docs are off unless `ENABLE_DOCS=true`.
 
@@ -119,6 +138,7 @@ Content-Type: application/json
 | Variable                  | Default                      | Meaning                                         |
 | ------------------------- | ---------------------------- | ----------------------------------------------- |
 | `MONGODB_URI`             |                              | The database; if missing, read from Infisical.  |
+| `INTERNAL_API_KEY`        |                              | The key Ilusia sends; if missing, read from Infisical. |
 | `INFISICAL_DOMAIN`        |                              | The store's own Infisical server.               |
 | `INFISICAL_PROJECT_ID`    |                              | The Ilusia project in Infisical.                |
 | `INFISICAL_ENV`           | `dev`                        | Its environment.                                |
@@ -186,7 +206,7 @@ python3.15 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
-MONGODB_URI=... .venv/bin/uvicorn app.main:app --port 4310 --reload
+MONGODB_URI=... INTERNAL_API_KEY=... .venv/bin/uvicorn app.main:app --port 4310 --reload
 ```
 
 `requirements.txt` names the packages the API uses; `requirements.lock`, which the container
@@ -204,7 +224,7 @@ app/
   api/files.py            /api/files routes
   api/health.py           /health
   core/config.py          settings (environment and Docker secrets)
-  core/infisical.py       reads MONGODB_URI from Infisical
+  core/infisical.py       reads MONGODB_URI and INTERNAL_API_KEY from Infisical
   services/files.py       rules: types, size, ids
   repositories/files.py   MongoDB access
 docs/

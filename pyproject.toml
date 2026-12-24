@@ -1,6 +1,6 @@
 [project]
 name = "ilusia-files-api"
-version = "1.2.0"
+version = "1.2.1"
 description = "Stores and serves the product photos of Ilusia (FastAPI + MongoDB)"
 readme = "README.md"
 requires-python = ">=3.13"

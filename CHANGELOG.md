@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-24
+
 ### Changed
 
 - **Dependencies:** FastAPI 0.168.4 and Uvicorn 0.58.0; for development, httpx2 2.18.2 and Ruff
@@ -96,7 +98,8 @@ The first published version.
   image build on every push and pull request. Contributing guide, security policy, code of
   conduct, issue and pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-files-api/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/ilusCode/ilusia-files-api/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ilusCode/ilusia-files-api/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/ilusCode/ilusia-files-api/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ilusCode/ilusia-files-api/compare/v1.0.2...v1.1.0

@@ -17,7 +17,7 @@ in a row. The first 20 seconds after it starts do not count.
 ## Logs
 
 ```sh
-docker logs --tail 100 ilusia-files-api-api-1
+docker logs --tail 100 ilusia-files-api
 ```
 
 When it starts well, the last line is `Ready; photos go to the 'files' collection.` Then, when it

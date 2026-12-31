@@ -11,6 +11,11 @@ follow [Semantic Versioning](https://semver.org/).
   they can be listed together. Compose's own `com.docker.compose.project` label keeps each API's
   project name.
 
+### Fixed
+
+- **The logs command in `docs/operations.md` works again.** It still named the container
+  `ilusia-files-api-api-1`; it is `ilusia-files-api` since version 1.0.2.
+
 ## [1.2.1] - 2026-12-24
 
 ### Changed

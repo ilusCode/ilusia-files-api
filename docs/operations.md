@@ -52,6 +52,10 @@ git checkout <commit>
 
 Return to `main` with `git checkout main` once the problem is fixed.
 
+A commit from before the four APIs shared the Compose project `apis` still starts the
+API in its own project, and cannot replace a container of `apis` with the same name. Remove it
+first with `kiri rm -f ilusia-files-api` (or `~/.kiri/bin/kiri rm -f ilusia-files-api` in Kiri).
+
 To stop using the API altogether, remove `FILES_API_URL` from the Ilusia service and restart it:
 it then keeps the photos itself, in the same collection, and sees all the photos the API saved.
 

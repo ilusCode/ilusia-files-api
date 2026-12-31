@@ -199,6 +199,9 @@ The Ilusia service on the server uses it once it runs a version that knows `FILE
 [docs/operations.md](docs/operations.md) explains how to check it, read its logs, update it, go
 back to an earlier version and solve the usual problems.
 
+The container carries the label `ilusia.group=apis`, shared by Ilusia's four APIs, so they can be
+listed together with `--filter label=ilusia.group=apis`.
+
 ## Development
 
 ```sh
